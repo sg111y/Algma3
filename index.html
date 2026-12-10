@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="2026-12-10.1">
+<meta name="app-version" content="2026-12-10.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f5e5a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -964,7 +964,8 @@ main{padding:24px clamp(16px,4vw,48px) 80px;min-width:0}
   // filter + search
   const cards=$$('.card');cards.forEach(c=>c._t=norm(c.textContent));
   let filt='all';
-  function apply(){
+  function apply(){keepPos(applyRaw);}
+  function applyRaw(){
     const q=norm($('#q').value.trim());let n=0;
     cards.forEach(c=>{const ok=(filt==='all'||c.dataset.cat===filt)&&(!q||c._t.includes(q));c.hidden=!ok;if(ok)n++;});
     $$('.cat').forEach(s=>s.hidden=!s.querySelector('.card:not([hidden])'));
@@ -1064,7 +1065,7 @@ main{padding:24px clamp(16px,4vw,48px) 80px;min-width:0}
   const cardsAll=$$('.card');
   const TOP_Y=80;
   let anchor=null,lockUntil=0,jumpLock=0,lastY=window.scrollY,lastW=window.innerWidth,raf=0,saveT=0,rt=0;
-  function computeAnchor(){
+  function computeAnchor(loose){
     let last=null;
     for(const c of cardsAll){
       if(c.hidden)continue;
@@ -1072,7 +1073,8 @@ main{padding:24px clamp(16px,4vw,48px) 80px;min-width:0}
       if(!r.height)continue;
       last={id:c.id,f:1};
       if(r.bottom>TOP_Y){
-        if(r.top>TOP_Y+window.innerHeight*0.7)return null;
+        if(loose&&r.top>TOP_Y){if(r.top>=window.innerHeight)return null;return {id:c.id,f:0,pi:-1,pf:0,y:r.top};}
+        if(!loose&&r.top>TOP_Y+window.innerHeight*0.7)return null;
         const res={id:c.id,f:Math.max(0,Math.min(1,(TOP_Y-r.top)/r.height)),pi:-1,pf:0};
         const ps=c.querySelectorAll('.card-body p');
         for(let k=0;k<ps.length;k++){
@@ -1086,16 +1088,16 @@ main{padding:24px clamp(16px,4vw,48px) 80px;min-width:0}
   }
   function restore(a){
     if(!a)return;
-    const el=document.getElementById(a.id);if(!el)return;
+    const el=document.getElementById(a.id);if(!el||el.hidden||!el.getBoundingClientRect().height)return;
     let top,h;
     const ps=a.pi>=0?el.querySelectorAll('.card-body p'):null;
     if(ps&&ps[a.pi]){const pr=ps[a.pi].getBoundingClientRect();top=pr.top;h=pr.height;var f=a.pf;}
     else{const r=el.getBoundingClientRect();top=r.top;h=r.height;var f=a.f;}
-    const delta=top+f*h-TOP_Y;
+    const delta=top+f*h-(a.y!==undefined?a.y:TOP_Y);
     if(Math.abs(delta)>2){de.style.scrollBehavior='auto';window.scrollTo(0,window.scrollY+delta);de.style.scrollBehavior='';}
   }
   function keepPos(fn){
-    const a=computeAnchor();
+    const a=computeAnchor(true);
     lockUntil=Date.now()+700;
     fn();
     restore(a);
