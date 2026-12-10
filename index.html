@@ -2,8 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="2026-12-04.1">
+<meta name="app-version" content="2026-12-10.1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5e5a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الجمع المسند">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>الجمع المسند بين الصحيحين بالأسانيد</title>
 <style>
 @font-face{font-family:"Lotus Lotfi";src:url("fonts/LotusLotfi-Regular.woff") format("woff");font-weight:100 599;font-style:normal;font-display:swap}
@@ -1309,6 +1317,9 @@ main{padding:24px clamp(16px,4vw,48px) 80px;min-width:0}
   function blkOff(){if(Date.now()-blkAt<500)return;blk.hidden=true;if(!awake)lockOff();}
   ['pointerdown','touchstart','click'].forEach(ev=>blk.addEventListener(ev,blkOff,{passive:true}));
 
+  if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+  // داخل التطبيق المثبّت: أبقِ أي رابط داخلي في نفس النافذة
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(a&&a.getAttribute('href')&&a.getAttribute('href').startsWith('#'))a.removeAttribute('target');});
   // بداية الجلسة
   anchor=computeAnchor();updateProg();
   if(shortScreen()&&window.scrollY>60)setBars(false);
